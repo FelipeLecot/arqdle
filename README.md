@@ -478,6 +478,12 @@ with the results.
 The server sets `trust proxy` so the request protocol is correct behind a reverse
 proxy.
 
+## Deployment
+
+`.github/workflows/deploy.yml` runs the checks, builds the production image, and
+pushes it to ECR on pushes to `main`. Pushes that only change documentation, licence,
+or workflow files are skipped. Use `workflow_dispatch` to start a build by hand.
+
 ## Tests
 
 ```sh

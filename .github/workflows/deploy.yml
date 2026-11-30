@@ -12,6 +12,13 @@ on:
   push:
     branches:
       - main
+    # Build only when something the image build reads can change. Documentation,
+    # licence, and workflow-only pushes do not need a new image.
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'LICENSE*'
+      - '.github/**'
   workflow_dispatch:
 
 permissions:
