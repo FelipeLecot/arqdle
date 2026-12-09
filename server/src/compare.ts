@@ -146,8 +146,8 @@ export function compareBuilding(target: Building, guess: Building): GuessCell[] 
 
   const centuries = centuryDistance(guess.year, target.year);
   const builtStatus: CellStatus = centuries === 0 ? 'green' : centuries === 1 ? 'yellow' : 'red';
-  const direction: Direction | undefined =
-    centuries === 0 ? 'same' : target.year < guess.year ? 'older' : 'newer';
+  const direction: Direction =
+    target.year === guess.year ? 'same' : target.year < guess.year ? 'older' : 'newer';
 
   const styleStatus: CellStatus =
     normalize(guess.style) === normalize(target.style)
@@ -229,7 +229,9 @@ export function compareBuilding(target: Building, guess: Building): GuessCell[] 
       formatYear(guess.year),
       `Built: guessed ${formatYear(guess.year)} (${centuryLabel(guess.year)}).${
         builtStatus === 'green'
-          ? ' Same century as the answer.'
+          ? direction === 'same'
+            ? ' Same year as the answer.'
+            : ' Same century as the answer.'
           : builtStatus === 'yellow'
             ? ' Next to the answer’s century.'
             : ' Far from the answer’s century.'

@@ -178,7 +178,7 @@ export function localizedDirection(direction: Direction, lang: Lang): string {
   if (lang === 'en') return direction;
   if (direction === 'older') return 'más antigua';
   if (direction === 'newer') return 'más reciente';
-  return 'misma época';
+  return 'mismo año';
 }
 
 export function localizedCellNote(cell: GuessCell, lang: Lang): string {
@@ -208,7 +208,9 @@ export function localizedCellNote(cell: GuessCell, lang: Lang): string {
     case 'built':
       return `${label}: ${value}${sub ? ` (${sub})` : ''}. ${
         exact
-          ? 'Mismo siglo que la respuesta.'
+          ? cell.direction === 'same'
+            ? 'Mismo año que la respuesta.'
+            : 'Mismo siglo que la respuesta.'
           : close
             ? 'Está cerca del siglo de la respuesta.'
             : 'Está lejos del siglo de la respuesta.'

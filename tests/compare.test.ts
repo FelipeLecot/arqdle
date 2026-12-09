@@ -118,9 +118,22 @@ describe('building comparison', () => {
     expect(isNearMiss(cells, true)).toBe(false);
   });
 
-  it('shows an equals sign when both years are in the same century', () => {
-    const cells = compareBuilding(building('delphi'), building('delos'));
-    expect(cells.find((cell) => cell.key === 'built')?.status).toBe('green');
-    expect(cells.find((cell) => cell.key === 'built')?.direction).toBe('same');
+  it('shows an equals sign only when both years are exactly equal', () => {
+    const cells = compareBuilding(building('alcatraz'), building('big-ben'));
+    const built = cells.find((cell) => cell.key === 'built');
+    expect(built?.status).toBe('green');
+    expect(built?.direction).toBe('same');
+  });
+
+  it('keeps the direction when both years are in the same century', () => {
+    const newer = compareBuilding(building('delphi'), building('delos'));
+    const newerBuilt = newer.find((cell) => cell.key === 'built');
+    expect(newerBuilt?.status).toBe('green');
+    expect(newerBuilt?.direction).toBe('newer');
+
+    const older = compareBuilding(building('big-ben'), building('eiffel-tower'));
+    const olderBuilt = older.find((cell) => cell.key === 'built');
+    expect(olderBuilt?.status).toBe('green');
+    expect(olderBuilt?.direction).toBe('older');
   });
 });

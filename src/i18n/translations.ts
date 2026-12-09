@@ -94,7 +94,7 @@ const en = {
     'Yellow means close: the same style family, the same form family, a shared material or material family, a shared architect, or a neighbouring century.',
   ruleRed: 'Red means no match.',
   builtArrowHelp:
-    'On the Built clue, the arrow points to the answer. ↓ means the answer is older. ↑ means it is newer. = means both are in the same century.',
+    'On the Built clue, the arrow points to the answer. ↓ means the answer is older. ↑ means it is newer. = means the answer has the exact same year.',
   dailyPracticeHelp:
     'A new building arrives each day. Practice is unlimited and never affects your stats.',
   startGuessing: 'Start guessing',
@@ -230,7 +230,7 @@ const es: Record<TranslationKey, string> = {
     'Amarillo significa cerca: la misma familia de estilos, la misma familia de formas, un material o una familia de materiales en común, un arquitecto en común o un siglo vecino.',
   ruleRed: 'Rojo significa que no coincide.',
   builtArrowHelp:
-    'En la pista Año, la flecha apunta a la respuesta. ↓ significa que la respuesta es más antigua. ↑ significa que es más reciente. = significa que ambos están en el mismo siglo.',
+    'En la pista Año, la flecha apunta a la respuesta. ↓ significa que la respuesta es más antigua. ↑ significa que es más reciente. = significa que la respuesta es del mismo año.',
   dailyPracticeHelp:
     'Cada día hay un edificio nuevo. La práctica es ilimitada y no afecta a tus estadísticas.',
   startGuessing: 'Empezar a jugar',
