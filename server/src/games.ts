@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
-import type { GameView, GuessRecord } from '../../shared/types';
+import type { GameView, GuessCell, GuessRecord } from '../../shared/types';
 import { toAnswer } from './answer';
-import { compareBuilding, isNearMiss } from './compare';
+import { compareBuilding, isNearMiss, normalizeGuessCells } from './compare';
 import { config } from './config';
 import type { GameRow, GuessRow } from './db-types';
 import { getBuilding } from './data';
@@ -12,21 +12,28 @@ import { ApiError } from './errors';
 import { getWikipediaImage } from './images';
 import { ensureDailyGame, ensureDailyPuzzle } from './puzzles';
 import { parseBuildingSnapshot } from './snapshot';
+import type { Building } from './types';
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function guessRecords(rows: GuessRow[]): GuessRecord[] {
-  return rows.map((row) => ({
-    id: row.building_id,
-    name: row.building_name,
-    cells: row.cells,
-    correct: row.correct,
-    nearMiss: isNearMiss(row.cells, row.correct),
-  }));
+function guessRecords(rows: GuessRow[], target: Building | null): GuessRecord[] {
+  return rows.map((row) => {
+    const cells: GuessCell[] = target
+      ? normalizeGuessCells(row.cells, target.year)
+      : row.cells;
+    return {
+      id: row.building_id,
+      name: row.building_name,
+      cells,
+      correct: row.correct,
+      nearMiss: isNearMiss(cells, row.correct),
+    };
+  });
 }
 
 export async function buildGameView(game: GameRow): Promise<GameView> {
+  const target = parseBuildingSnapshot(game.target_snapshot);
   const guesses = await query<GuessRow>(
     'SELECT * FROM guesses WHERE game_id = $1 ORDER BY attempt ASC',
     [game.id],
@@ -38,7 +45,7 @@ export async function buildGameView(game: GameRow): Promise<GameView> {
     status: game.status,
     maxGuesses: config.maxGuesses,
     attempts: game.attempts,
-    guesses: guessRecords(guesses.rows),
+    guesses: guessRecords(guesses.rows, target),
   };
 
   if (game.mode === 'daily' && game.puzzle_date) {
@@ -48,12 +55,9 @@ export async function buildGameView(game: GameRow): Promise<GameView> {
     view.nextDailyAt = nextDailyAt(new Date(), config.timezone).toISOString();
   }
 
-  if (game.status !== 'playing') {
-    const target = parseBuildingSnapshot(game.target_snapshot);
-    if (target) {
-      const image = await getWikipediaImage(target.wikiTitle, target.name);
-      view.answer = toAnswer(target, image);
-    }
+  if (game.status !== 'playing' && target) {
+    const image = await getWikipediaImage(target.wikiTitle, target.name);
+    view.answer = toAnswer(target, image);
   }
 
   return view;

@@ -138,16 +138,62 @@ function describeStatus(status: CellStatus, exact: string, close: string, miss: 
   return miss;
 }
 
+export function builtClue(targetYear: number, guessYear: number): GuessCell {
+  const centuries = centuryDistance(guessYear, targetYear);
+  const status: CellStatus = centuries === 0 ? 'green' : centuries === 1 ? 'yellow' : 'red';
+  const direction: Direction =
+    targetYear === guessYear ? 'same' : targetYear < guessYear ? 'older' : 'newer';
+  const directionNote =
+    direction === 'older'
+      ? ' The answer is older.'
+      : direction === 'newer'
+        ? ' The answer is newer.'
+        : '';
+
+  return cell(
+    'built',
+    status,
+    formatYear(guessYear),
+    `Built: guessed ${formatYear(guessYear)} (${centuryLabel(guessYear)}).${
+      status === 'green'
+        ? direction === 'same'
+          ? ' Same year as the answer.'
+          : ' Same century as the answer.'
+        : status === 'yellow'
+          ? ' Next to the answer’s century.'
+          : ' Far from the answer’s century.'
+    }${directionNote}`,
+    {
+      sub: centuryLabel(guessYear),
+      direction,
+    },
+  );
+}
+
+function parseFormattedYear(value: string): number | null {
+  if (value.endsWith(' BC')) {
+    const year = Number(value.slice(0, -3));
+    return Number.isInteger(year) ? -year : null;
+  }
+  const year = Number(value);
+  return Number.isInteger(year) ? year : null;
+}
+
+/** Recompute the Built clue from stored guesses after comparison rules change. */
+export function normalizeGuessCells(cells: GuessCell[], targetYear: number): GuessCell[] {
+  return cells.map((guessCell) => {
+    if (guessCell.key !== 'built') return guessCell;
+    const guessYear = parseFormattedYear(guessCell.value);
+    if (guessYear === null) return guessCell;
+    return builtClue(targetYear, guessYear);
+  });
+}
+
 export function compareBuilding(target: Building, guess: Building): GuessCell[] {
   const continentStatus = exactStatus(guess.continent === target.continent);
   const countryStatus = exactStatus(
     guess.countryCode.toUpperCase() === target.countryCode.toUpperCase(),
   );
-
-  const centuries = centuryDistance(guess.year, target.year);
-  const builtStatus: CellStatus = centuries === 0 ? 'green' : centuries === 1 ? 'yellow' : 'red';
-  const direction: Direction =
-    target.year === guess.year ? 'same' : target.year < guess.year ? 'older' : 'newer';
 
   const styleStatus: CellStatus =
     normalize(guess.style) === normalize(target.style)
@@ -193,13 +239,6 @@ export function compareBuilding(target: Building, guess: Building): GuessCell[] 
       ? 'yellow'
       : 'red';
 
-  const builtDirectionNote =
-    direction === 'older'
-      ? ' The answer is older.'
-      : direction === 'newer'
-        ? ' The answer is newer.'
-        : '';
-
   return [
     cell(
       'continent',
@@ -223,24 +262,7 @@ export function compareBuilding(target: Building, guess: Building): GuessCell[] 
         `Country: ${guess.country}. The answer is in a different country.`,
       ),
     ),
-    cell(
-      'built',
-      builtStatus,
-      formatYear(guess.year),
-      `Built: guessed ${formatYear(guess.year)} (${centuryLabel(guess.year)}).${
-        builtStatus === 'green'
-          ? direction === 'same'
-            ? ' Same year as the answer.'
-            : ' Same century as the answer.'
-          : builtStatus === 'yellow'
-            ? ' Next to the answer’s century.'
-            : ' Far from the answer’s century.'
-      }${builtDirectionNote}`,
-      {
-        sub: centuryLabel(guess.year),
-        direction,
-      },
-    ),
+    builtClue(target.year, guess.year),
     cell(
       'style',
       styleStatus,

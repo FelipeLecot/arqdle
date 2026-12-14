@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ATTRIBUTE_KEYS,
 } from '../shared/types';
-import { compareBuilding, centuryDistance, centuryLabel, formatYear, isNearMiss, materialFamily } from '../server/src/compare';
+import { compareBuilding, centuryDistance, centuryLabel, formatYear, isNearMiss, materialFamily, normalizeGuessCells } from '../server/src/compare';
 import { buildings, getBuilding } from '../server/src/data';
 
 function building(id: string) {
@@ -135,5 +135,15 @@ describe('building comparison', () => {
     const olderBuilt = older.find((cell) => cell.key === 'built');
     expect(olderBuilt?.status).toBe('green');
     expect(olderBuilt?.direction).toBe('older');
+  });
+
+  it('recomputes the built direction for stored guesses', () => {
+    const staleCells = compareBuilding(building('delphi'), building('delos')).map((cell) =>
+      cell.key === 'built' ? { ...cell, direction: 'same' as const } : cell,
+    );
+    const normalized = normalizeGuessCells(staleCells, building('delphi').year);
+    const built = normalized.find((cell) => cell.key === 'built');
+    expect(built?.direction).toBe('newer');
+    expect(built?.note).toContain('The answer is newer.');
   });
 });
